@@ -16,13 +16,49 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Ensure settings.gradle.kts exists
+        shell: bash
+        run: |
+          if [ ! -f "settings.gradle.kts" ]; then
+            echo "settings.gradle.kts missing — creating it automatically"
+            cat <<'EOF' > settings.gradle.kts
+          pluginManagement {
+            repositories {
+              google {
+                content {
+                  includeGroupByRegex("com\\.android.*")
+                  includeGroupByRegex("com\\.google.*")
+                  includeGroupByRegex("androidx.*")
+                }
+              }
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+
+          plugins { id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0" }
+
+          dependencyResolutionManagement {
+            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+
+          rootProject.name = "Gece Saat"
+
+          include(":app")
+          EOF
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Prepare Android SDK licenses
+      - name: Prepare Android SDK licenses and platform
         shell: bash
         run: |
           set +o pipefail
@@ -36,9 +72,11 @@ jobs:
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager 2>/dev/null | head -n 1)"
           if [ -n "$SDKMANAGER" ]; then
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          else
-            echo "sdkmanager not found under $SDK_ROOT/cmdline-tools; continuing with Gradle auto-setup"
+            if [ ! -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -d "$SDK_ROOT/platforms/android-37" ]; then
+              "$SDKMANAGER" "platforms;android-37.0" || "$SDKMANAGER" "platforms;android-37" || true
+            fi
           fi
+          ls -la "$SDK_ROOT/platforms" || true
 
       - name: Prepare debug keystore
         shell: bash
