@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Gece Saat</string>
-    <string name="dream_name">Gece Saat (Şarj)</string>
+    <string name="app_name">StandBy Display</string>
+    <string name="dream_name">StandBy Display (Şarj)</string>
 
     <!-- Actions & Navigation -->
     <string name="action_settings">Ayarlar</string>
@@ -8,6 +8,8 @@
     <string name="action_refresh_weather">Yenile</string>
     <string name="action_close">Kapat</string>
     <string name="action_open_dream_settings">Ekran Koruyucu Ayarlarını Aç</string>
+    <string name="action_grant_overlay">Üstte Gösterme İznini Ver</string>
+    <string name="action_pause_aod">Duraklat</string>
     <string name="action_use_location">Konumumu Kullan</string>
     <string name="action_search_city">Ara</string>
     <string name="action_clear_location">Temizle</string>
@@ -15,8 +17,17 @@
 
     <!-- Settings Sections -->
     <string name="settings_title">Ayarlar</string>
-    <string name="section_auto_start">Şarjda Otomatik Açılış</string>
-    <string name="auto_start_description">Telefonu şarja taktığınızda ekranın otomatik açılması için sistem ayarlarından Ekran Koruyucu olarak \"Gece Saat (Şarj)\" seçeneğini seçin ve \"Şarjdayken\" ayarını etkinleştirin.</string>
+    <string name="section_auto_start">Şarjda Otomatik AOD</string>
+    <string name="toggle_auto_aod">Şarjda otomatik aç ve kilitlenince geri dön</string>
+    <string name="auto_aod_description">Yalnızca şarja takıldığında çalışır, şarjdan çıkarınca tamamen kapanır ve RAM harcamaz. Açıkken güç tuşuyla ekranı kapatsanız bile StandBy Display otomatik olarak geri açılır.</string>
+    <string name="auto_aod_permission_needed">Ekran kapandığında geri açılabilmesi için \"Diğer uygulamaların üzerinde gösterme\" iznini vermeniz gerekir.</string>
+    <string name="auto_aod_active">Aktif · Yalnızca şarjdayken devreye girer</string>
+    <string name="auto_start_description">Alternatif olarak hiçbir ekstra izin gerektirmeyen sistem Ekran Koruyucusunu (\"StandBy Display (Şarj)\") da seçebilirsiniz.</string>
+    <string name="aod_notif_channel_name">Şarj AOD Modu</string>
+    <string name="aod_notif_channel_desc">Cihaz yalnızca şarjdayken ekranın otomatik açılmasını sağlar.</string>
+    <string name="aod_notif_title">StandBy Display şarj modu aktif</string>
+    <string name="aod_notif_text">Şarjdan çıkarıldığında otomatik kapanır.</string>
+    <string name="overlay_settings_unavailable">Bu cihazda üstte gösterme ayarları açılamadı.</string>
     <string name="section_burn_in">AMOLED Yanık Koruması</string>
     <string name="burn_in_mode_label">Koruma Modu</string>
     <string name="burn_in_hybrid">Hibrit</string>
@@ -86,7 +97,7 @@
     <string name="cd_refresh_weather">Hava durumunu yenile</string>
     <string name="cd_close_controls">Kontrolleri gizle</string>
     <string name="cd_close_settings">Ayarları kapat</string>
-    <string name="cd_clock_surface">Gece saati ekranı, kontrolleri görmek için dokunun</string>
+    <string name="cd_clock_surface">StandBy Display ekranı, kontrolleri görmek için dokunun</string>
     <string name="cd_weather_icon">Hava durumu simgesi</string>
     <string name="cd_battery_icon">Pil simgesi</string>
     <string name="cd_alarm_icon">Sonraki alarm</string>

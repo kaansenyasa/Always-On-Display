@@ -201,6 +201,17 @@ class ClockViewModel(application: Application) : AndroidViewModel(application) {
     settingsRepo.update { it.copy(keepScreenOn = value) }
   }
 
+  fun updateAutoAodOnCharge(enabled: Boolean) {
+    val app = getApplication<Application>()
+    settingsRepo.update { it.copy(autoAodOnCharge = enabled) }
+    com.example.service.PowerConnectionReceiver.setEnabled(app, enabled)
+    if (enabled) {
+      com.example.service.ChargingAodService.startIfChargingAndEnabled(app, showClockNow = false)
+    } else {
+      com.example.service.ChargingAodService.stop(app)
+    }
+  }
+
   fun updateBrightness(value: Float) {
     settingsRepo.update { it.copy(brightnessLevel = value.coerceIn(0.12f, 1.0f)) }
   }

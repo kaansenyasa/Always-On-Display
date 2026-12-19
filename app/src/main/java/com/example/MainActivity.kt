@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -23,12 +25,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.ClockOrientation
 import com.example.data.DeviceTelemetry
+import com.example.service.ChargingAodService
 import com.example.ui.ClockScreen
 import com.example.ui.ClockViewModel
 import com.example.ui.SettingsSheet
@@ -36,6 +40,7 @@ import com.example.ui.theme.GeceSaatTheme
 
 class MainActivity : ComponentActivity() {
   private val viewModel: ClockViewModel by viewModels()
+  private val hasOverlayPermissionState = mutableStateOf(true)
 
   private val batteryReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -46,7 +51,7 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    // Allow showing over lock screen when used as a charging bedside clock
+    // Allow showing over lock screen when used as a charging bedside clock / Auto-AOD
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
       setShowWhenLocked(true)
       setTurnScreenOn(true)
@@ -57,6 +62,8 @@ class MainActivity : ComponentActivity() {
           WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
       )
     }
+
+    hasOverlayPermissionState.value = canDrawOverlays()
 
     enableEdgeToEdge(
       statusBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK),
@@ -72,6 +79,7 @@ class MainActivity : ComponentActivity() {
         val nextAlarm by viewModel.nextAlarm.collectAsStateWithLifecycle()
         val weatherState by viewModel.weatherState.collectAsStateWithLifecycle()
         val burnInState by viewModel.burnInState.collectAsStateWithLifecycle()
+        val hasOverlayPermission by hasOverlayPermissionState
 
         var settingsOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -83,6 +91,12 @@ class MainActivity : ComponentActivity() {
           } else {
             viewModel.onLocationPermissionDenied()
           }
+        }
+
+        val notificationPermissionLauncher = rememberLauncherForActivityResult(
+          contract = ActivityResultContracts.RequestPermission(),
+        ) { _ ->
+          // Charging AOD service continues to work cleanly regardless of notification display
         }
 
         // Apply keep-screen-on dynamically without extra permissions
@@ -117,7 +131,10 @@ class MainActivity : ComponentActivity() {
           nextAlarm = nextAlarm,
           weatherState = weatherState,
           burnInState = burnInState,
-          onOpenSettings = { settingsOpen = true },
+          onOpenSettings = {
+            hasOverlayPermissionState.value = canDrawOverlays()
+            settingsOpen = true
+          },
           onTestBurnIn = { viewModel.triggerManualBurnInStep() },
           onRefreshWeather = { viewModel.refreshWeather() },
         )
@@ -126,10 +143,29 @@ class MainActivity : ComponentActivity() {
           SettingsSheet(
             settings = settings,
             weatherState = weatherState,
+            hasOverlayPermission = hasOverlayPermission,
             onDismiss = {
               settingsOpen = false
               hideSystemBars()
             },
+            onAutoAodOnChargeChange = { enabled ->
+              viewModel.updateAutoAodOnCharge(enabled)
+              if (enabled) {
+                if (
+                  Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                  ContextCompat.checkSelfPermission(
+                    this@MainActivity,
+                    Manifest.permission.POST_NOTIFICATIONS,
+                  ) != PackageManager.PERMISSION_GRANTED
+                ) {
+                  notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+                if (!canDrawOverlays()) {
+                  openOverlayPermissionSettings()
+                }
+              }
+            },
+            onGrantOverlayPermission = { openOverlayPermissionSettings() },
             onOpenDreamSettings = { openDreamSettings() },
             onTestBurnInNow = { viewModel.triggerManualBurnInStep() },
             onBurnInModeChange = { viewModel.updateBurnInMode(it) },
@@ -170,6 +206,13 @@ class MainActivity : ComponentActivity() {
     viewModel.refreshTelemetry()
   }
 
+  override fun onResume() {
+    super.onResume()
+    hasOverlayPermissionState.value = canDrawOverlays()
+    // Ensure ChargingAodService is armed immediately if the device is already charging
+    ChargingAodService.startIfChargingAndEnabled(this, showClockNow = false)
+  }
+
   override fun onStop() {
     runCatching { unregisterReceiver(batteryReceiver) }
     super.onStop()
@@ -180,11 +223,33 @@ class MainActivity : ComponentActivity() {
     if (hasFocus) hideSystemBars()
   }
 
+  private fun canDrawOverlays(): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this)
+
   private fun hideSystemBars() {
     val controller = WindowCompat.getInsetsController(window, window.decorView)
     controller.systemBarsBehavior =
       WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
     controller.hide(WindowInsetsCompat.Type.systemBars())
+  }
+
+  private fun openOverlayPermissionSettings() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+    val opened = runCatching {
+      startActivity(
+        Intent(
+          Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+          Uri.parse("package:$packageName"),
+        )
+      )
+    }.isSuccess
+    if (!opened) {
+      Toast.makeText(
+        this,
+        getString(R.string.overlay_settings_unavailable),
+        Toast.LENGTH_SHORT,
+      ).show()
+    }
   }
 
   private fun openDreamSettings() {
@@ -203,5 +268,9 @@ class MainActivity : ComponentActivity() {
         ).show()
       }
     }
+  }
+
+  companion object {
+    const val EXTRA_FROM_CHARGING_AOD = "extra_from_charging_aod"
   }
 }

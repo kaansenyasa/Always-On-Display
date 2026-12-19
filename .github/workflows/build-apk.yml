@@ -46,7 +46,7 @@ jobs:
             }
           }
 
-          rootProject.name = "Gece Saat"
+          rootProject.name = "StandBy Display"
 
           include(":app")
           EOF
@@ -106,20 +106,20 @@ jobs:
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Prepare APK file
-        run: cp app/build/outputs/apk/debug/app-debug.apk Gece-Saat.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk StandBy-Display.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Gece-Saat-APK
-          path: Gece-Saat.apk
+          name: StandBy-Display-APK
+          path: StandBy-Display.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Gece Saat APK
-          body: Otomatik derlenmiş Gece Saat Android APK dosyası.
+          name: StandBy Display APK
+          body: Otomatik derlenmiş StandBy Display Android APK dosyası.
           make_latest: "true"
-          files: Gece-Saat.apk
+          files: StandBy-Display.apk

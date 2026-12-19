@@ -77,7 +77,10 @@ import com.example.ui.theme.TextTertiary
 fun SettingsSheet(
   settings: ClockSettings,
   weatherState: WeatherUiState,
+  hasOverlayPermission: Boolean,
   onDismiss: () -> Unit,
+  onAutoAodOnChargeChange: (Boolean) -> Unit,
+  onGrantOverlayPermission: () -> Unit,
   onOpenDreamSettings: () -> Unit,
   onTestBurnInNow: () -> Unit,
   onBurnInModeChange: (BurnInMode) -> Unit,
@@ -151,28 +154,68 @@ fun SettingsSheet(
         }
       }
 
-      // Section 1: Charging Auto-Start (Android DreamService)
+      // Section 1: Charging Auto-AOD (optional, 0 RAM when unplugged) + DreamService alternative
       SettingsSection(title = stringResource(R.string.section_auto_start)) {
+        ToggleRow(
+          label = stringResource(R.string.toggle_auto_aod),
+          checked = settings.autoAodOnCharge,
+          onCheckedChange = onAutoAodOnChargeChange,
+          tag = "toggle_auto_aod",
+        )
         Text(
-          text = stringResource(R.string.auto_start_description),
+          text = stringResource(R.string.auto_aod_description),
           style = MaterialTheme.typography.bodyMedium,
           color = TextSecondary,
         )
-        Spacer(modifier = Modifier.height(10.dp))
-        Button(
+        if (settings.autoAodOnCharge) {
+          if (!hasOverlayPermission) {
+            Text(
+              text = stringResource(R.string.auto_aod_permission_needed),
+              style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+              color = TextPrimary,
+            )
+            Button(
+              onClick = onGrantOverlayPermission,
+              modifier = Modifier
+                .fillMaxWidth()
+                .testTag("grant_overlay_permission_button"),
+              shape = RoundedCornerShape(12.dp),
+              colors = ButtonDefaults.buttonColors(
+                containerColor = TextPrimary,
+                contentColor = OledBlack,
+              ),
+            ) {
+              Text(
+                text = stringResource(R.string.action_grant_overlay),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+              )
+            }
+          } else {
+            Text(
+              text = stringResource(R.string.auto_aod_active),
+              style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+              color = TextPrimary,
+            )
+          }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+          text = stringResource(R.string.auto_start_description),
+          style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+          color = TextTertiary,
+        )
+        OutlinedButton(
           onClick = onOpenDreamSettings,
           modifier = Modifier
             .fillMaxWidth()
             .testTag("open_dream_settings_button"),
           shape = RoundedCornerShape(12.dp),
-          colors = ButtonDefaults.buttonColors(
-            containerColor = TextPrimary,
-            contentColor = OledBlack,
-          ),
+          border = BorderStroke(1.dp, OledHairline),
+          colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
         ) {
           Text(
             text = stringResource(R.string.action_open_dream_settings),
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+            style = MaterialTheme.typography.labelLarge,
           )
         }
       }

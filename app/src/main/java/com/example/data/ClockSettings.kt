@@ -46,6 +46,7 @@ data class ClockSettings(
   val showNextAlarm: Boolean = true,
   val useFahrenheit: Boolean = false,
   val keepScreenOn: Boolean = true,
+  val autoAodOnCharge: Boolean = false,
   val brightnessLevel: Float = 0.72f, // 0.12f .. 1.0f (controls both text dim & window brightness)
   val burnInMode: BurnInMode = BurnInMode.HYBRID,
   val shiftIntervalSeconds: Int = 60, // 15, 30, 60, 120
@@ -90,6 +91,7 @@ class SettingsRepository(context: Context) {
       showNextAlarm = prefs.getBoolean(KEY_SHOW_NEXT_ALARM, true),
       useFahrenheit = prefs.getBoolean(KEY_USE_FAHRENHEIT, false),
       keepScreenOn = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true),
+      autoAodOnCharge = prefs.getBoolean(KEY_AUTO_AOD_ON_CHARGE, false),
       brightnessLevel = prefs.getFloat(KEY_BRIGHTNESS, 0.72f).coerceIn(0.12f, 1.0f),
       burnInMode = BurnInMode.fromKey(prefs.getString(KEY_BURN_IN_MODE, null)),
       shiftIntervalSeconds = prefs.getInt(KEY_SHIFT_INTERVAL, 60).coerceIn(10, 300),
@@ -112,6 +114,7 @@ class SettingsRepository(context: Context) {
       .putBoolean(KEY_SHOW_NEXT_ALARM, s.showNextAlarm)
       .putBoolean(KEY_USE_FAHRENHEIT, s.useFahrenheit)
       .putBoolean(KEY_KEEP_SCREEN_ON, s.keepScreenOn)
+      .putBoolean(KEY_AUTO_AOD_ON_CHARGE, s.autoAodOnCharge)
       .putFloat(KEY_BRIGHTNESS, s.brightnessLevel.coerceIn(0.12f, 1.0f))
       .putString(KEY_BURN_IN_MODE, s.burnInMode.storageKey)
       .putInt(KEY_SHIFT_INTERVAL, s.shiftIntervalSeconds)
@@ -144,6 +147,7 @@ class SettingsRepository(context: Context) {
     private const val KEY_SHOW_NEXT_ALARM = "show_next_alarm"
     private const val KEY_USE_FAHRENHEIT = "use_fahrenheit"
     private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+    private const val KEY_AUTO_AOD_ON_CHARGE = "auto_aod_on_charge"
     private const val KEY_BRIGHTNESS = "brightness"
     private const val KEY_BURN_IN_MODE = "burn_in_mode"
     private const val KEY_SHIFT_INTERVAL = "shift_interval_sec"

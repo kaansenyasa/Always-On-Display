@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Gece Saat"
+rootProject.name = "StandBy Display"
 
 include(":app")
