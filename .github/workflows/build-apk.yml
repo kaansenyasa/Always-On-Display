@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
 permissions:
@@ -105,21 +106,31 @@ jobs:
       - name: Build Debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
+      - name: Read app version
+        id: version
+        shell: bash
+        run: |
+          VER="$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1 | cut -d'"' -f2)"
+          if [ -z "$VER" ]; then VER="1.0.1"; fi
+          echo "name=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "apk=StandBy-Display-v$VER.apk" >> "$GITHUB_OUTPUT"
+
       - name: Prepare APK file
-        run: cp app/build/outputs/apk/debug/app-debug.apk StandBy-Display.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk "${{ steps.version.outputs.apk }}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: StandBy-Display-APK
-          path: StandBy-Display.apk
+          name: StandBy-Display-${{ steps.version.outputs.tag }}-APK
+          path: ${{ steps.version.outputs.apk }}
           if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: StandBy Display APK
-          body: Otomatik derlenmiş StandBy Display Android APK dosyası.
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: StandBy Display ${{ steps.version.outputs.tag }}
+          body: Otomatik derlenmiş StandBy Display ${{ steps.version.outputs.tag }} Android APK dosyası.
           make_latest: "true"
-          files: StandBy-Display.apk
+          files: ${{ steps.version.outputs.apk }}
