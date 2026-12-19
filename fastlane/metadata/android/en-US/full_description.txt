@@ -1,0 +1,10 @@
+StandBy Display is a lightweight, pure-black (#000000) AMOLED bedside clock designed for Android phones and landscape tablets while charging.
+
+Features:
+- Pure-black OLED minimalist design with crisp white typography, date, battery level/type/temperature, next alarm, and optional weather.
+- AMOLED burn-in protection with slow orbital pixel drift, alternating 1 px / 2 px checkerboard pixel masking, or both (Hybrid mode).
+- Optional Auto-Launch on Charge: opens automatically when plugged in (screen on or off), returns when locked while charging, and closes completely when unplugged.
+- Automatic full-sensor rotation ignoring system rotation lock (or lock manually to Landscape / Portrait).
+- Optional live weather via Open-Meteo (no API key required) using manual city search or optional coarse location.
+- Zero ads, zero tracking, zero proprietary Firebase or Google Play Services dependencies.
+- Multi-language support: English, Turkish, Italian, Hindi, Spanish, German, and French.

@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
 
         LaunchedEffect(settings.orientation) {
           requestedOrientation = when (settings.orientation) {
-            ClockOrientation.AUTO -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            ClockOrientation.AUTO -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
             ClockOrientation.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             ClockOrientation.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
           }

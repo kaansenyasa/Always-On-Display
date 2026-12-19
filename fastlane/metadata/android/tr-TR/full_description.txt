@@ -1,0 +1,10 @@
+StandBy Display, telefon ve yatay tabletler için geliştirilmiş hafif ve saf siyah (#000000) bir AMOLED şarj masa saatidir.
+
+Özellikler:
+- Saf siyah OLED minimalist tasarım: beyaz saat, tarih, pil yüzdesi/şarj tipi/sıcaklığı, sonraki alarm ve isteğe bağlı canlı hava durumu.
+- AMOLED yanık koruması: yavaş yörüngesel piksel kaydırma, dönüşümlü 1 px / 2 px satranç tahtası piksel maskeleme veya ikisi birlikte (Hibrit).
+- Opsiyonel şarjda otomatik açılma: şarja takılınca ekran açık veya kapalıyken açılır, kilitlenince geri döner ve şarjdan çekildiğinde tamamen kapanıp RAM harcamaz.
+- Cihazın ekran döndürme kilidini yok sayan tam sensörlü otomatik yönlendirme (veya Yatay / Dikey kilitleme).
+- Open-Meteo üzerinden API anahtarsız gerçek hava durumu (şehir arama veya isteğe bağlı yaklaşık konum).
+- Reklam, izleyici, Firebase veya Google Play Services bağımlılığı içermez.
+- 7 dil desteği: Türkçe, İngilizce, İtalyanca, Hintçe, İspanyolca, Almanca ve Fransızca.
