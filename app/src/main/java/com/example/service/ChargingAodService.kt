@@ -55,6 +55,7 @@ class ChargingAodService : Service() {
       when (intent.action) {
         Intent.ACTION_POWER_DISCONNECTED -> {
           handler.removeCallbacks(relaunchRunnable)
+          sendCloseClockBroadcast(context)
           cancelWakeNotification(context)
           releaseWakeLock()
           stopSelf()
@@ -199,10 +200,20 @@ class ChargingAodService : Service() {
     private const val WAKE_NOTIFICATION_ID = 4078
     private const val SCREEN_OFF_RELAUNCH_DELAY_MS = 450L
 
+    const val ACTION_CLOSE_CLOCK_UI = "com.example.action.CLOSE_CLOCK_UI"
     private const val ACTION_START = "com.example.action.START_CHARGING_AOD"
     private const val ACTION_PAUSE = "com.example.action.PAUSE_CHARGING_AOD"
     private const val ACTION_STOP = "com.example.action.STOP_CHARGING_AOD"
     private const val EXTRA_SHOW_CLOCK_NOW = "extra_show_clock_now"
+
+    fun sendCloseClockBroadcast(context: Context) {
+      val app = context.applicationContext
+      runCatching {
+        app.sendBroadcast(
+          Intent(ACTION_CLOSE_CLOCK_UI).setPackage(app.packageName)
+        )
+      }
+    }
 
     fun wakeAndLaunchNow(context: Context) {
       val app = context.applicationContext

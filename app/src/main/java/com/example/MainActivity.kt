@@ -43,6 +43,8 @@ import com.example.ui.theme.GeceSaatTheme
 
 class MainActivity : ComponentActivity() {
   private val viewModel: ClockViewModel by viewModels()
+  private var openedByCharger = false
+  private var isSettingsOpen = false
   private val permissionsState = mutableStateOf(
     AutoAodPermissions(
       hasOverlay = true,
@@ -52,14 +54,26 @@ class MainActivity : ComponentActivity() {
     )
   )
 
-  private val batteryReceiver = object : BroadcastReceiver() {
+  private val batteryAndCloseReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-      viewModel.onBatteryIntent(intent)
+      when (intent.action) {
+        Intent.ACTION_BATTERY_CHANGED -> {
+          viewModel.onBatteryIntent(intent)
+        }
+        Intent.ACTION_POWER_DISCONNECTED,
+        ChargingAodService.ACTION_CLOSE_CLOCK_UI -> {
+          val autoMode = viewModel.settings.value.autoAodOnCharge
+          if (openedByCharger || (autoMode && !isSettingsOpen)) {
+            closeAppCompletely()
+          }
+        }
+      }
     }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    openedByCharger = intent?.getBooleanExtra(EXTRA_FROM_CHARGING_AOD, false) == true
 
     // Allow showing over lock screen when used as a charging bedside clock / Auto-AOD
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
@@ -92,6 +106,10 @@ class MainActivity : ComponentActivity() {
         val permissions by permissionsState
 
         var settingsOpen by rememberSaveable { mutableStateOf(false) }
+
+        LaunchedEffect(settingsOpen) {
+          isSettingsOpen = settingsOpen
+        }
 
         val locationPermissionLauncher = rememberLauncherForActivityResult(
           contract = ActivityResultContracts.RequestPermission(),
@@ -216,9 +234,26 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    if (intent.getBooleanExtra(EXTRA_FROM_CHARGING_AOD, false)) {
+      openedByCharger = true
+    }
+  }
+
   override fun onStart() {
     super.onStart()
-    registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    val filter = IntentFilter().apply {
+      addAction(Intent.ACTION_BATTERY_CHANGED)
+      addAction(Intent.ACTION_POWER_DISCONNECTED)
+      addAction(ChargingAodService.ACTION_CLOSE_CLOCK_UI)
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      registerReceiver(batteryAndCloseReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+    } else {
+      registerReceiver(batteryAndCloseReceiver, filter)
+    }
     viewModel.refreshTelemetry()
   }
 
@@ -230,8 +265,14 @@ class MainActivity : ComponentActivity() {
   }
 
   override fun onStop() {
-    runCatching { unregisterReceiver(batteryReceiver) }
+    runCatching { unregisterReceiver(batteryAndCloseReceiver) }
     super.onStop()
+  }
+
+  private fun closeAppCompletely() {
+    ChargingAodService.cancelWakeNotification(this)
+    ChargingAodService.stop(this)
+    finishAndRemoveTask()
   }
 
   override fun onWindowFocusChanged(hasFocus: Boolean) {

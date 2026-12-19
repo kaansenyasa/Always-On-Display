@@ -23,6 +23,7 @@ class PowerConnectionReceiver : BroadcastReceiver() {
         }
       }
       Intent.ACTION_POWER_DISCONNECTED -> {
+        ChargingAodService.sendCloseClockBroadcast(context)
         ChargingAodService.stop(context)
       }
       Intent.ACTION_BOOT_COMPLETED -> {
