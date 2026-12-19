@@ -1,0 +1,6 @@
+{
+  "name": "Gece Saat",
+  "description": "Şarjdayken otomatik çalışan, düşük boyutlu, saf siyah AMOLED saat, pil, alarm ve hava durumu ekranı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,93 @@
+<resources>
+    <string name="app_name">Gece Saat</string>
+    <string name="dream_name">Gece Saat (Şarj)</string>
+
+    <!-- Actions & Navigation -->
+    <string name="action_settings">Ayarlar</string>
+    <string name="action_test_burn_in">Kaydır</string>
+    <string name="action_refresh_weather">Yenile</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_open_dream_settings">Ekran Koruyucu Ayarlarını Aç</string>
+    <string name="action_use_location">Konumumu Kullan</string>
+    <string name="action_search_city">Ara</string>
+    <string name="action_clear_location">Temizle</string>
+    <string name="action_test_shift_now">Şimdi Kaydır / Test Et</string>
+
+    <!-- Settings Sections -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="section_auto_start">Şarjda Otomatik Açılış</string>
+    <string name="auto_start_description">Telefonu şarja taktığınızda ekranın otomatik açılması için sistem ayarlarından Ekran Koruyucu olarak \"Gece Saat (Şarj)\" seçeneğini seçin ve \"Şarjdayken\" ayarını etkinleştirin.</string>
+    <string name="section_burn_in">AMOLED Yanık Koruması</string>
+    <string name="burn_in_mode_label">Koruma Modu</string>
+    <string name="burn_in_hybrid">Hibrit</string>
+    <string name="burn_in_drift">Kaydırma</string>
+    <string name="burn_in_checkerboard">Satranç</string>
+    <string name="burn_in_off">Kapalı</string>
+    <string name="burn_in_interval_label">Değişim Aralığı</string>
+    <string name="checkerboard_scale_label">Satranç Piksel Boyutu</string>
+    <string name="checkerboard_1px">1 px (İnce)</string>
+    <string name="checkerboard_2px">2 px (Belirgin)</string>
+    <string name="burn_in_hint">Satranç modu her adımda piksel sıralarını tersine çevirerek her pikselin yarısını dinlendirir; kaydırma modu ise saati ekran boyunca yavaşça taşır.</string>
+
+    <!-- Display Section -->
+    <string name="section_display">Görünüm</string>
+    <string name="brightness_label">Gece Parlaklığı</string>
+    <string name="clock_size_label">Saat Boyutu</string>
+    <string name="size_compact">Kompakt</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Büyük</string>
+    <string name="toggle_24h">24 saat formatı</string>
+    <string name="toggle_seconds">Saniyeyi göster</string>
+    <string name="toggle_date">Tarihi göster</string>
+    <string name="toggle_battery_details">Pil detayı (şarj tipi &amp; sıcaklık)</string>
+    <string name="toggle_next_alarm">Sonraki alarmı göster</string>
+    <string name="toggle_weather">Hava durumunu göster</string>
+    <string name="toggle_keep_screen_on">Açıkken ekranı uyanık tut</string>
+    <string name="toggle_fahrenheit">Fahrenheit (°F) kullan</string>
+
+    <!-- Orientation -->
+    <string name="orientation_label">Ekran Yönü</string>
+    <string name="orientation_auto">Otomatik</string>
+    <string name="orientation_landscape">Yatay</string>
+    <string name="orientation_portrait">Dikey</string>
+
+    <!-- Weather Section -->
+    <string name="section_weather">Hava Durumu ve Konum</string>
+    <string name="city_search_hint">Şehir ara (ör. İstanbul, Ankara)</string>
+    <string name="location_not_set">Konum seçilmedi</string>
+    <string name="weather_empty_prompt">Hava durumu ekle</string>
+    <string name="weather_loading">Güncelleniyor…</string>
+    <string name="weather_no_results">Şehir bulunamadı.</string>
+    <string name="weather_error">Hava durumu alınamadı. Bağlantıyı kontrol edin.</string>
+    <string name="location_permission_denied">Konum izni verilmedi. Yukarıdan şehir arayarak ekleyebilirsiniz.</string>
+    <string name="location_unavailable">Konum alınamadı. Lütfen şehir arayarak seçin.</string>
+    <string name="dream_settings_unavailable">Bu cihazda ekran koruyucu ayarları açılamadı.</string>
+
+    <!-- Charging Labels -->
+    <string name="charging_ac">AC</string>
+    <string name="charging_usb">USB</string>
+    <string name="charging_wireless">Kablosuz</string>
+    <string name="battery_full">Dolu</string>
+    <string name="charging_active">Şarj oluyor</string>
+
+    <!-- Weather Descriptions -->
+    <string name="weather_clear">Açık</string>
+    <string name="weather_partly_cloudy">Parçalı bulutlu</string>
+    <string name="weather_cloudy">Bulutlu</string>
+    <string name="weather_fog">Sisli</string>
+    <string name="weather_drizzle">Çisenti</string>
+    <string name="weather_rain">Yağmurlu</string>
+    <string name="weather_snow">Karlı</string>
+    <string name="weather_thunder">Fırtına</string>
+
+    <!-- Accessibility -->
+    <string name="cd_settings_button">Ayarları aç</string>
+    <string name="cd_test_burn_in">Yanık koruma kaydırmasını test et</string>
+    <string name="cd_refresh_weather">Hava durumunu yenile</string>
+    <string name="cd_close_controls">Kontrolleri gizle</string>
+    <string name="cd_close_settings">Ayarları kapat</string>
+    <string name="cd_clock_surface">Gece saati ekranı, kontrolleri görmek için dokunun</string>
+    <string name="cd_weather_icon">Hava durumu simgesi</string>
+    <string name="cd_battery_icon">Pil simgesi</string>
+    <string name="cd_alarm_icon">Sonraki alarm</string>
+</resources>
