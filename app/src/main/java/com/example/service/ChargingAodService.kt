@@ -24,9 +24,14 @@ import com.example.data.DeviceTelemetry
 import com.example.data.SettingsRepository
 
 /**
- * Ultra-lightweight foreground service that exists ONLY while the phone is plugged in AND the
- * user explicitly enabled Auto-AOD mode. The moment power is disconnected (or the user taps
- * "Duraklat"), this service stops itself immediately so zero RAM is consumed while unplugged.
+ * Lightweight foreground service that exists ONLY while the phone is plugged in AND the user
+ * enabled Auto-AOD mode. The moment power is disconnected (or the user taps "Duraklat"), this
+ * service stops itself immediately so zero RAM is consumed while unplugged.
+ *
+ * Uses a combined WakeLock + direct activity launch (when SYSTEM_ALERT_WINDOW is granted) +
+ * high-priority Full-Screen Intent notification fallback so StandBy Display opens reliably
+ * whether the screen is ON or OFF when plugged in, and re-opens if the power button is pressed
+ * while charging.
  */
 class ChargingAodService : Service() {
   private val handler = Handler(Looper.getMainLooper())
@@ -42,7 +47,7 @@ class ChargingAodService : Service() {
       stopSelf()
       return@Runnable
     }
-    launchClockActivity()
+    triggerClockLaunch(this)
   }
 
   private val screenAndPowerReceiver = object : BroadcastReceiver() {
@@ -50,6 +55,7 @@ class ChargingAodService : Service() {
       when (intent.action) {
         Intent.ACTION_POWER_DISCONNECTED -> {
           handler.removeCallbacks(relaunchRunnable)
+          cancelWakeNotification(context)
           releaseWakeLock()
           stopSelf()
         }
@@ -61,7 +67,6 @@ class ChargingAodService : Service() {
             stopSelf()
             return
           }
-          // Brief delay so Android finishes its screen-off/lock transition cleanly
           handler.removeCallbacks(relaunchRunnable)
           handler.postDelayed(relaunchRunnable, SCREEN_OFF_RELAUNCH_DELAY_MS)
         }
@@ -71,7 +76,7 @@ class ChargingAodService : Service() {
 
   override fun onCreate() {
     super.onCreate()
-    createNotificationChannel()
+    createNotificationChannels(this)
     registerDynamicReceiver()
   }
 
@@ -80,12 +85,14 @@ class ChargingAodService : Service() {
       ACTION_PAUSE -> {
         pausedByUser = true
         handler.removeCallbacks(relaunchRunnable)
+        cancelWakeNotification(this)
         releaseWakeLock()
         stopSelf()
         return START_NOT_STICKY
       }
       ACTION_STOP -> {
         handler.removeCallbacks(relaunchRunnable)
+        cancelWakeNotification(this)
         releaseWakeLock()
         stopSelf()
         return START_NOT_STICKY
@@ -93,15 +100,15 @@ class ChargingAodService : Service() {
     }
 
     pausedByUser = false
-    val notification = buildNotification()
+    val notification = buildServiceNotification()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       startForeground(
-        NOTIFICATION_ID,
+        SERVICE_NOTIFICATION_ID,
         notification,
         ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
       )
     } else {
-      startForeground(NOTIFICATION_ID, notification)
+      startForeground(SERVICE_NOTIFICATION_ID, notification)
     }
 
     val isCharging = DeviceTelemetry.readBatteryInfo(this).isCharging
@@ -122,6 +129,7 @@ class ChargingAodService : Service() {
 
   override fun onDestroy() {
     handler.removeCallbacks(relaunchRunnable)
+    cancelWakeNotification(this)
     releaseWakeLock()
     if (receiverRegistered) {
       runCatching { unregisterReceiver(screenAndPowerReceiver) }
@@ -146,90 +154,32 @@ class ChargingAodService : Service() {
     receiverRegistered = true
   }
 
-  @Suppress("DEPRECATION")
-  private fun wakeScreenBriefly() {
-    runCatching {
-      val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return
-      releaseWakeLock()
-      val lock = pm.newWakeLock(
-        PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
-          PowerManager.ACQUIRE_CAUSES_WAKEUP or
-          PowerManager.ON_AFTER_RELEASE,
-        "standbydisplay:charging_aod_wake",
-      )
-      lock.setReferenceCounted(false)
-      lock.acquire(2_500L)
-      wakeLock = lock
-    }
-  }
-
   private fun releaseWakeLock() {
     runCatching {
-      if (wakeLock?.isHeld == true) {
-        wakeLock?.release()
-      }
+      if (wakeLock?.isHeld == true) wakeLock?.release()
     }
     wakeLock = null
   }
 
-  private fun launchClockActivity() {
-    // Requires SYSTEM_ALERT_WINDOW on Android 10+ for reliable background launch after screen-off
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-      return
-    }
-    wakeScreenBriefly()
-    val launchIntent = Intent(this, MainActivity::class.java).apply {
-      addFlags(
-        Intent.FLAG_ACTIVITY_NEW_TASK or
-          Intent.FLAG_ACTIVITY_SINGLE_TOP or
-          Intent.FLAG_ACTIVITY_CLEAR_TOP or
-          Intent.FLAG_ACTIVITY_NO_ANIMATION,
-      )
-      putExtra(MainActivity.EXTRA_FROM_CHARGING_AOD, true)
-    }
-    runCatching { startActivity(launchIntent) }
+  private fun triggerClockLaunch(context: Context) {
+    releaseWakeLock()
+    wakeLock = acquireBriefWakeLock(context)
+    launchClockOrFullScreenIntent(context)
   }
 
-  private fun createNotificationChannel() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val manager = getSystemService(NotificationManager::class.java) ?: return
-      val channel = NotificationChannel(
-        CHANNEL_ID,
-        getString(R.string.aod_notif_channel_name),
-        NotificationManager.IMPORTANCE_MIN,
-      ).apply {
-        description = getString(R.string.aod_notif_channel_desc)
-        setShowBadge(false)
-        enableLights(false)
-        enableVibration(false)
-        setSound(null, null)
-      }
-      manager.createNotificationChannel(channel)
-    }
-  }
-
-  private fun buildNotification(): Notification {
-    val openIntent = Intent(this, MainActivity::class.java).apply {
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-    }
-    val openPending = PendingIntent.getActivity(
-      this,
-      0,
-      openIntent,
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-    )
-
+  private fun buildServiceNotification(): Notification {
+    val openPending = buildOpenPendingIntent(this, requestCode = 10)
     val pauseIntent = Intent(this, ChargingAodService::class.java).apply {
       action = ACTION_PAUSE
     }
     val pausePending = PendingIntent.getService(
       this,
-      1,
+      11,
       pauseIntent,
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    return NotificationCompat.Builder(this, CHANNEL_ID)
+    return NotificationCompat.Builder(this, SERVICE_CHANNEL_ID)
       .setSmallIcon(R.mipmap.ic_launcher)
       .setContentTitle(getString(R.string.aod_notif_title))
       .setContentText(getString(R.string.aod_notif_text))
@@ -243,14 +193,23 @@ class ChargingAodService : Service() {
   }
 
   companion object {
-    private const val CHANNEL_ID = "noctis_charging_aod"
-    private const val NOTIFICATION_ID = 4077
+    private const val SERVICE_CHANNEL_ID = "standby_display_charging_service"
+    private const val WAKE_CHANNEL_ID = "standby_display_charging_wake"
+    private const val SERVICE_NOTIFICATION_ID = 4077
+    private const val WAKE_NOTIFICATION_ID = 4078
     private const val SCREEN_OFF_RELAUNCH_DELAY_MS = 450L
 
     private const val ACTION_START = "com.example.action.START_CHARGING_AOD"
     private const val ACTION_PAUSE = "com.example.action.PAUSE_CHARGING_AOD"
     private const val ACTION_STOP = "com.example.action.STOP_CHARGING_AOD"
     private const val EXTRA_SHOW_CLOCK_NOW = "extra_show_clock_now"
+
+    fun wakeAndLaunchNow(context: Context) {
+      val app = context.applicationContext
+      createNotificationChannels(app)
+      acquireBriefWakeLock(app)
+      launchClockOrFullScreenIntent(app)
+    }
 
     fun start(context: Context, showClockNow: Boolean = false) {
       val intent = Intent(context.applicationContext, ChargingAodService::class.java).apply {
@@ -271,11 +230,123 @@ class ChargingAodService : Service() {
     }
 
     fun stop(context: Context) {
+      cancelWakeNotification(context)
       runCatching {
         context.applicationContext.stopService(
           Intent(context.applicationContext, ChargingAodService::class.java)
         )
       }
+    }
+
+    fun cancelWakeNotification(context: Context) {
+      runCatching {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        manager?.cancel(WAKE_NOTIFICATION_ID)
+      }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun acquireBriefWakeLock(context: Context): PowerManager.WakeLock? =
+      runCatching {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return null
+        val lock = pm.newWakeLock(
+          PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
+            PowerManager.ACQUIRE_CAUSES_WAKEUP or
+            PowerManager.ON_AFTER_RELEASE,
+          "standbydisplay:charging_aod_wake",
+        )
+        lock.setReferenceCounted(false)
+        lock.acquire(4_000L)
+        lock
+      }.getOrNull()
+
+    private fun buildOpenPendingIntent(context: Context, requestCode: Int): PendingIntent {
+      val launchIntent = Intent(context, MainActivity::class.java).apply {
+        addFlags(
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_NO_ANIMATION or
+            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+        )
+        putExtra(MainActivity.EXTRA_FROM_CHARGING_AOD, true)
+      }
+      return PendingIntent.getActivity(
+        context,
+        requestCode,
+        launchIntent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+      )
+    }
+
+    private fun launchClockOrFullScreenIntent(context: Context) {
+      val launchIntent = Intent(context, MainActivity::class.java).apply {
+        addFlags(
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP or
+            Intent.FLAG_ACTIVITY_NO_ANIMATION or
+            Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+        )
+        putExtra(MainActivity.EXTRA_FROM_CHARGING_AOD, true)
+      }
+
+      // Path 1: Direct start when overlay permission is granted (works whether screen is ON or OFF)
+      val canOverlay = Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(context)
+      if (canOverlay) {
+        runCatching { context.startActivity(launchIntent) }
+      }
+
+      // Path 2: High-priority Full-Screen Intent notification (reliably pierces lock screen on wake)
+      runCatching {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+          ?: return
+        val fullScreenPending = buildOpenPendingIntent(context, requestCode = 12)
+        val wakeNotification = NotificationCompat.Builder(context, WAKE_CHANNEL_ID)
+          .setSmallIcon(R.mipmap.ic_launcher)
+          .setContentTitle(context.getString(R.string.app_name))
+          .setContentText(context.getString(R.string.aod_wake_notif_text))
+          .setPriority(NotificationCompat.PRIORITY_MAX)
+          .setCategory(NotificationCompat.CATEGORY_ALARM)
+          .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+          .setAutoCancel(true)
+          .setSilent(true)
+          .setTimeoutAfter(6_000L)
+          .setContentIntent(fullScreenPending)
+          .setFullScreenIntent(fullScreenPending, true)
+          .build()
+        manager.notify(WAKE_NOTIFICATION_ID, wakeNotification)
+      }
+    }
+
+    private fun createNotificationChannels(context: Context) {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+      val manager = context.getSystemService(NotificationManager::class.java) ?: return
+      val serviceChannel = NotificationChannel(
+        SERVICE_CHANNEL_ID,
+        context.getString(R.string.aod_notif_channel_name),
+        NotificationManager.IMPORTANCE_MIN,
+      ).apply {
+        description = context.getString(R.string.aod_notif_channel_desc)
+        setShowBadge(false)
+        enableLights(false)
+        enableVibration(false)
+        setSound(null, null)
+      }
+      val wakeChannel = NotificationChannel(
+        WAKE_CHANNEL_ID,
+        context.getString(R.string.aod_wake_channel_name),
+        NotificationManager.IMPORTANCE_HIGH,
+      ).apply {
+        description = context.getString(R.string.aod_wake_channel_desc)
+        setShowBadge(false)
+        enableLights(false)
+        enableVibration(false)
+        setSound(null, null)
+        lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+      }
+      manager.createNotificationChannel(serviceChannel)
+      manager.createNotificationChannel(wakeChannel)
     }
   }
 }

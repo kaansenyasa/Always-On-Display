@@ -72,16 +72,25 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.TextTertiary
 
+data class AutoAodPermissions(
+  val hasOverlay: Boolean,
+  val hasFullScreenIntent: Boolean,
+  val ignoringBatteryOptimizations: Boolean,
+  val hasNotifications: Boolean,
+)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsSheet(
   settings: ClockSettings,
   weatherState: WeatherUiState,
-  hasOverlayPermission: Boolean,
+  permissions: AutoAodPermissions,
   onDismiss: () -> Unit,
   onAutoAodOnChargeChange: (Boolean) -> Unit,
   onGrantOverlayPermission: () -> Unit,
-  onOpenDreamSettings: () -> Unit,
+  onGrantFullScreenIntent: () -> Unit,
+  onGrantBatteryOptimization: () -> Unit,
+  onGrantNotifications: () -> Unit,
   onTestBurnInNow: () -> Unit,
   onBurnInModeChange: (BurnInMode) -> Unit,
   onShiftIntervalChange: (Int) -> Unit,
@@ -154,7 +163,7 @@ fun SettingsSheet(
         }
       }
 
-      // Section 1: Charging Auto-AOD (optional, 0 RAM when unplugged) + DreamService alternative
+      // Section 1: Charging Auto-Launch (optional, 0 RAM when unplugged, live permission checklist)
       SettingsSection(title = stringResource(R.string.section_auto_start)) {
         ToggleRow(
           label = stringResource(R.string.toggle_auto_aod),
@@ -168,54 +177,35 @@ fun SettingsSheet(
           color = TextSecondary,
         )
         if (settings.autoAodOnCharge) {
-          if (!hasOverlayPermission) {
-            Text(
-              text = stringResource(R.string.auto_aod_permission_needed),
-              style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-              color = TextPrimary,
-            )
-            Button(
-              onClick = onGrantOverlayPermission,
-              modifier = Modifier
-                .fillMaxWidth()
-                .testTag("grant_overlay_permission_button"),
-              shape = RoundedCornerShape(12.dp),
-              colors = ButtonDefaults.buttonColors(
-                containerColor = TextPrimary,
-                contentColor = OledBlack,
-              ),
-            ) {
-              Text(
-                text = stringResource(R.string.action_grant_overlay),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-              )
-            }
-          } else {
-            Text(
-              text = stringResource(R.string.auto_aod_active),
-              style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-              color = TextPrimary,
-            )
-          }
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-          text = stringResource(R.string.auto_start_description),
-          style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-          color = TextTertiary,
-        )
-        OutlinedButton(
-          onClick = onOpenDreamSettings,
-          modifier = Modifier
-            .fillMaxWidth()
-            .testTag("open_dream_settings_button"),
-          shape = RoundedCornerShape(12.dp),
-          border = BorderStroke(1.dp, OledHairline),
-          colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-        ) {
+          Spacer(modifier = Modifier.height(4.dp))
           Text(
-            text = stringResource(R.string.action_open_dream_settings),
-            style = MaterialTheme.typography.labelLarge,
+            text = stringResource(R.string.auto_aod_checklist_hint),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+            color = TextTertiary,
+          )
+          PermissionCheckRow(
+            label = stringResource(R.string.action_grant_overlay),
+            granted = permissions.hasOverlay,
+            onClick = onGrantOverlayPermission,
+            tag = "grant_overlay_permission_button",
+          )
+          PermissionCheckRow(
+            label = stringResource(R.string.action_grant_fullscreen),
+            granted = permissions.hasFullScreenIntent,
+            onClick = onGrantFullScreenIntent,
+            tag = "grant_fullscreen_permission_button",
+          )
+          PermissionCheckRow(
+            label = stringResource(R.string.action_grant_battery),
+            granted = permissions.ignoringBatteryOptimizations,
+            onClick = onGrantBatteryOptimization,
+            tag = "grant_battery_optimization_button",
+          )
+          PermissionCheckRow(
+            label = stringResource(R.string.action_grant_notifications),
+            granted = permissions.hasNotifications,
+            onClick = onGrantNotifications,
+            tag = "grant_notifications_button",
           )
         }
       }
@@ -716,5 +706,47 @@ private fun ToggleRow(
         uncheckedBorderColor = OledHairline,
       ),
     )
+  }
+}
+
+@Composable
+private fun PermissionCheckRow(
+  label: String,
+  granted: Boolean,
+  onClick: () -> Unit,
+  tag: String,
+) {
+  Surface(
+    shape = RoundedCornerShape(12.dp),
+    color = if (granted) OledSurfaceElevated else OledBlack,
+    border = BorderStroke(1.dp, if (granted) OledHairline else TextSecondary),
+    modifier = Modifier
+      .fillMaxWidth()
+      .clickable(onClick = onClick)
+      .testTag(tag),
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 14.dp, vertical = 14.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.bodyLarge,
+        color = TextPrimary,
+        modifier = Modifier
+          .weight(1f)
+          .padding(end = 12.dp),
+      )
+      Text(
+        text = stringResource(if (granted) R.string.perm_status_ok else R.string.perm_status_missing),
+        style = MaterialTheme.typography.labelLarge.copy(
+          fontWeight = if (granted) FontWeight.Normal else FontWeight.SemiBold,
+        ),
+        color = if (granted) TextSecondary else TextPrimary,
+      )
+    }
   }
 }

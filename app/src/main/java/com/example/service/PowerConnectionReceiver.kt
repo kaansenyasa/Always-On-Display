@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import com.example.data.DeviceTelemetry
 import com.example.data.SettingsRepository
 
 /**
@@ -13,15 +14,21 @@ import com.example.data.SettingsRepository
  */
 class PowerConnectionReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
+    val enabled = SettingsRepository(context).settings.value.autoAodOnCharge
     when (intent.action) {
       Intent.ACTION_POWER_CONNECTED -> {
-        val enabled = SettingsRepository(context).settings.value.autoAodOnCharge
         if (enabled) {
+          ChargingAodService.wakeAndLaunchNow(context)
           ChargingAodService.start(context, showClockNow = true)
         }
       }
       Intent.ACTION_POWER_DISCONNECTED -> {
         ChargingAodService.stop(context)
+      }
+      Intent.ACTION_BOOT_COMPLETED -> {
+        if (enabled && DeviceTelemetry.readBatteryInfo(context).isCharging) {
+          ChargingAodService.start(context, showClockNow = true)
+        }
       }
     }
   }

@@ -1,14 +1,15 @@
 <resources>
     <string name="app_name">StandBy Display</string>
-    <string name="dream_name">StandBy Display (Şarj)</string>
 
     <!-- Actions & Navigation -->
     <string name="action_settings">Ayarlar</string>
     <string name="action_test_burn_in">Kaydır</string>
     <string name="action_refresh_weather">Yenile</string>
     <string name="action_close">Kapat</string>
-    <string name="action_open_dream_settings">Ekran Koruyucu Ayarlarını Aç</string>
-    <string name="action_grant_overlay">Üstte Gösterme İznini Ver</string>
+    <string name="action_grant_overlay">Üstte Gösterme</string>
+    <string name="action_grant_fullscreen">Tam Ekran İzni</string>
+    <string name="action_grant_battery">Pil Kısıtlamasını Kaldır</string>
+    <string name="action_grant_notifications">Bildirim İzni</string>
     <string name="action_pause_aod">Duraklat</string>
     <string name="action_use_location">Konumumu Kullan</string>
     <string name="action_search_city">Ara</string>
@@ -17,17 +18,20 @@
 
     <!-- Settings Sections -->
     <string name="settings_title">Ayarlar</string>
-    <string name="section_auto_start">Şarjda Otomatik AOD</string>
-    <string name="toggle_auto_aod">Şarjda otomatik aç ve kilitlenince geri dön</string>
-    <string name="auto_aod_description">Yalnızca şarja takıldığında çalışır, şarjdan çıkarınca tamamen kapanır ve RAM harcamaz. Açıkken güç tuşuyla ekranı kapatsanız bile StandBy Display otomatik olarak geri açılır.</string>
-    <string name="auto_aod_permission_needed">Ekran kapandığında geri açılabilmesi için \"Diğer uygulamaların üzerinde gösterme\" iznini vermeniz gerekir.</string>
-    <string name="auto_aod_active">Aktif · Yalnızca şarjdayken devreye girer</string>
-    <string name="auto_start_description">Alternatif olarak hiçbir ekstra izin gerektirmeyen sistem Ekran Koruyucusunu (\"StandBy Display (Şarj)\") da seçebilirsiniz.</string>
+    <string name="section_auto_start">Şarjda Otomatik Açılma</string>
+    <string name="toggle_auto_aod">Şarja takılınca otomatik aç ve kilitlenince geri dön</string>
+    <string name="auto_aod_description">Yalnızca şarja takıldığında çalışır; şarjdan çıkarınca kapanır ve RAM harcamaz. Kapalıyken hiçbir arka plan alıcısı çalışmaz.</string>
+    <string name="perm_status_ok">Hazır</string>
+    <string name="perm_status_missing">Gerekli</string>
+    <string name="auto_aod_checklist_hint">Android 12+ ve Xiaomi/Samsung gibi arayüzlerde ekran kapalıyken anında açılması için aşağıdaki izinlerin \"Hazır\" olması gerekir.</string>
     <string name="aod_notif_channel_name">Şarj AOD Modu</string>
     <string name="aod_notif_channel_desc">Cihaz yalnızca şarjdayken ekranın otomatik açılmasını sağlar.</string>
+    <string name="aod_wake_channel_name">Şarj Ekranı Uyandırma</string>
+    <string name="aod_wake_channel_desc">Şarja takıldığında ekran kapalıysa saati açar.</string>
     <string name="aod_notif_title">StandBy Display şarj modu aktif</string>
     <string name="aod_notif_text">Şarjdan çıkarıldığında otomatik kapanır.</string>
-    <string name="overlay_settings_unavailable">Bu cihazda üstte gösterme ayarları açılamadı.</string>
+    <string name="aod_wake_notif_text">Şarj algılandı · StandBy Display açılıyor</string>
+    <string name="overlay_settings_unavailable">Bu cihazda ilgili sistem ayarı açılamadı.</string>
     <string name="section_burn_in">AMOLED Yanık Koruması</string>
     <string name="burn_in_mode_label">Koruma Modu</string>
     <string name="burn_in_hybrid">Hibrit</string>
