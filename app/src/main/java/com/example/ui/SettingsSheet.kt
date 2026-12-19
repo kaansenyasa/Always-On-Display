@@ -250,9 +250,14 @@ fun SettingsSheet(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            listOf(15 to "15 sn", 30 to "30 sn", 60 to "60 sn", 120 to "2 dk").forEach { (sec, label) ->
+            listOf(
+              15 to R.string.interval_15s,
+              30 to R.string.interval_30s,
+              60 to R.string.interval_60s,
+              120 to R.string.interval_2m,
+            ).forEach { (sec, labelRes) ->
               MinimalChip(
-                label = label,
+                label = stringResource(labelRes),
                 selected = settings.shiftIntervalSeconds == sec,
                 onClick = { onShiftIntervalChange(sec) },
                 modifier = Modifier.testTag("interval_chip_$sec"),

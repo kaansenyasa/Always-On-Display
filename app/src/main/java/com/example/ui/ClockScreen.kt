@@ -101,7 +101,7 @@ fun ClockScreen(
     }
   }
 
-  val locale = remember { Locale.forLanguageTag("tr-TR") }
+  val locale = Locale.getDefault()
   val dateObj = remember(currentTimeMillis) { Date(currentTimeMillis) }
   val timePattern = if (settings.use24Hour) "HH:mm" else "h:mm"
   val hourMinuteText = remember(currentTimeMillis / 1000L, settings.use24Hour) {

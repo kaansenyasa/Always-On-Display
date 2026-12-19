@@ -313,7 +313,8 @@ class ClockViewModel(application: Application) : AndroidViewModel(application) {
         return@launch
       }
       val (lat, lon) = coords
-      val resolvedCity = DeviceTelemetry.resolveCityName(app, lat, lon) ?: "Konumum"
+      val resolvedCity = DeviceTelemetry.resolveCityName(app, lat, lon)
+        ?: app.getString(com.example.R.string.location_my_location)
       settingsRepo.update {
         it.copy(
           cityName = resolvedCity,

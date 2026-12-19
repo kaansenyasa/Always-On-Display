@@ -1,0 +1,104 @@
+<resources>
+    <string name="app_name">StandBy Display</string>
+
+    <string name="action_settings">Ayarlar</string>
+    <string name="action_test_burn_in">Kaydır</string>
+    <string name="action_refresh_weather">Yenile</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_grant_overlay">Üstte Gösterme</string>
+    <string name="action_grant_fullscreen">Tam Ekran İzni</string>
+    <string name="action_grant_battery">Pil Kısıtlamasını Kaldır</string>
+    <string name="action_grant_notifications">Bildirim İzni</string>
+    <string name="action_pause_aod">Duraklat</string>
+    <string name="action_use_location">Konumumu Kullan</string>
+    <string name="action_search_city">Ara</string>
+    <string name="action_clear_location">Temizle</string>
+    <string name="action_test_shift_now">Şimdi Kaydır / Test Et</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="section_auto_start">Şarjda Otomatik Açılma</string>
+    <string name="toggle_auto_aod">Şarja takılınca otomatik aç ve kilitlenince geri dön</string>
+    <string name="auto_aod_description">Yalnızca şarja takıldığında çalışır; şarjdan çıkarınca kapanır ve RAM harcamaz. Kapalıyken hiçbir arka plan alıcısı çalışmaz.</string>
+    <string name="perm_status_ok">Hazır</string>
+    <string name="perm_status_missing">Gerekli</string>
+    <string name="auto_aod_checklist_hint">Android 12+ ve Xiaomi/Samsung gibi arayüzlerde ekran kapalıyken anında açılması için aşağıdaki izinlerin \"Hazır\" olması gerekir.</string>
+    <string name="aod_notif_channel_name">Şarj AOD Modu</string>
+    <string name="aod_notif_channel_desc">Cihaz yalnızca şarjdayken ekranın otomatik açılmasını sağlar.</string>
+    <string name="aod_wake_channel_name">Şarj Ekranı Uyandırma</string>
+    <string name="aod_wake_channel_desc">Şarja takıldığında ekran kapalıysa saati açar.</string>
+    <string name="aod_notif_title">StandBy Display şarj modu aktif</string>
+    <string name="aod_notif_text">Şarjdan çıkarıldığında otomatik kapanır.</string>
+    <string name="aod_wake_notif_text">Şarj algılandı · StandBy Display açılıyor</string>
+    <string name="overlay_settings_unavailable">Bu cihazda ilgili sistem ayarı açılamadı.</string>
+    <string name="section_burn_in">AMOLED Yanık Koruması</string>
+    <string name="burn_in_mode_label">Koruma Modu</string>
+    <string name="burn_in_hybrid">Hibrit</string>
+    <string name="burn_in_drift">Kaydırma</string>
+    <string name="burn_in_checkerboard">Satranç</string>
+    <string name="burn_in_off">Kapalı</string>
+    <string name="burn_in_interval_label">Değişim Aralığı</string>
+    <string name="interval_15s">15 sn</string>
+    <string name="interval_30s">30 sn</string>
+    <string name="interval_60s">60 sn</string>
+    <string name="interval_2m">2 dk</string>
+    <string name="checkerboard_scale_label">Satranç Piksel Boyutu</string>
+    <string name="checkerboard_1px">1 px (İnce)</string>
+    <string name="checkerboard_2px">2 px (Belirgin)</string>
+    <string name="burn_in_hint">Satranç modu her adımda piksel sıralarını tersine çevirerek her pikselin yarısını dinlendirir; kaydırma modu ise saati ekran boyunca yavaşça taşır.</string>
+
+    <string name="section_display">Görünüm</string>
+    <string name="brightness_label">Gece Parlaklığı</string>
+    <string name="clock_size_label">Saat Boyutu</string>
+    <string name="size_compact">Kompakt</string>
+    <string name="size_normal">Normal</string>
+    <string name="size_large">Büyük</string>
+    <string name="toggle_24h">24 saat formatı</string>
+    <string name="toggle_seconds">Saniyeyi göster</string>
+    <string name="toggle_date">Tarihi göster</string>
+    <string name="toggle_battery_details">Pil detayı (şarj tipi &amp; sıcaklık)</string>
+    <string name="toggle_next_alarm">Sonraki alarmı göster</string>
+    <string name="toggle_weather">Hava durumunu göster</string>
+    <string name="toggle_keep_screen_on">Açıkken ekranı uyanık tut</string>
+    <string name="toggle_fahrenheit">Fahrenheit (°F) kullan</string>
+
+    <string name="orientation_label">Ekran Yönü</string>
+    <string name="orientation_auto">Otomatik</string>
+    <string name="orientation_landscape">Yatay</string>
+    <string name="orientation_portrait">Dikey</string>
+
+    <string name="section_weather">Hava Durumu ve Konum</string>
+    <string name="city_search_hint">Şehir ara (ör. İstanbul, Ankara)</string>
+    <string name="location_not_set">Konum seçilmedi</string>
+    <string name="location_my_location">Konumum</string>
+    <string name="weather_empty_prompt">Hava durumu ekle</string>
+    <string name="weather_loading">Güncelleniyor…</string>
+    <string name="weather_no_results">Şehir bulunamadı.</string>
+    <string name="weather_error">Hava durumu alınamadı. Bağlantıyı kontrol edin.</string>
+    <string name="location_permission_denied">Konum izni verilmedi. Yukarıdan şehir arayarak ekleyebilirsiniz.</string>
+    <string name="location_unavailable">Konum alınamadı. Lütfen şehir arayarak seçin.</string>
+
+    <string name="charging_ac">AC</string>
+    <string name="charging_usb">USB</string>
+    <string name="charging_wireless">Kablosuz</string>
+    <string name="battery_full">Dolu</string>
+    <string name="charging_active">Şarj oluyor</string>
+
+    <string name="weather_clear">Açık</string>
+    <string name="weather_partly_cloudy">Parçalı bulutlu</string>
+    <string name="weather_cloudy">Bulutlu</string>
+    <string name="weather_fog">Sisli</string>
+    <string name="weather_drizzle">Çisenti</string>
+    <string name="weather_rain">Yağmurlu</string>
+    <string name="weather_snow">Karlı</string>
+    <string name="weather_thunder">Fırtına</string>
+
+    <string name="cd_settings_button">Ayarları aç</string>
+    <string name="cd_test_burn_in">Yanık koruma kaydırmasını test et</string>
+    <string name="cd_refresh_weather">Hava durumunu yenile</string>
+    <string name="cd_close_controls">Kontrolleri gizle</string>
+    <string name="cd_close_settings">Ayarları kapat</string>
+    <string name="cd_clock_surface">StandBy Display ekranı, kontrolleri görmek için dokunun</string>
+    <string name="cd_weather_icon">Hava durumu simgesi</string>
+    <string name="cd_battery_icon">Pil simgesi</string>
+    <string name="cd_alarm_icon">Sonraki alarm</string>
+</resources>

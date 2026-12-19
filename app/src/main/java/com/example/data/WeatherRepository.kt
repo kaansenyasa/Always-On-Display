@@ -72,8 +72,9 @@ class WeatherRepository(context: Context) {
         val trimmed = query.trim()
         if (trimmed.length < 2) return@runCatching emptyList()
         val encoded = URLEncoder.encode(trimmed, "UTF-8")
+        val lang = Locale.getDefault().language.ifBlank { "en" }
         val urlString =
-          "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=5&language=tr&format=json"
+          "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=5&language=$lang&format=json"
         val body = httpGet(urlString)
         val root = JSONObject(body)
         val results = root.optJSONArray("results") ?: return@runCatching emptyList()

@@ -80,7 +80,7 @@ object DeviceTelemetry {
       val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return null
       val info = alarmManager.nextAlarmClock ?: return null
       val pattern = if (use24Hour) "HH:mm" else "h:mm a"
-      val locale = Locale.forLanguageTag("tr-TR")
+      val locale = Locale.getDefault()
       SimpleDateFormat(pattern, locale).format(Date(info.triggerTime))
     }.getOrNull()
   }
@@ -119,7 +119,7 @@ object DeviceTelemetry {
     withContext(Dispatchers.IO) {
       runCatching {
         if (!Geocoder.isPresent()) return@runCatching null
-        val geocoder = Geocoder(context, Locale.forLanguageTag("tr-TR"))
+        val geocoder = Geocoder(context, Locale.getDefault())
         val addresses =
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Keep synchronous fallback safely inside IO using legacy helper only if available
