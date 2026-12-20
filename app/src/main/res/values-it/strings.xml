@@ -49,6 +49,7 @@
     <string name="size_compact">Compatto</string>
     <string name="size_normal">Normale</string>
     <string name="size_large">Grande</string>
+    <string name="info_size_label">Dimensione info</string>
     <string name="toggle_24h">Formato 24 ore</string>
     <string name="toggle_seconds">Mostra secondi</string>
     <string name="toggle_date">Mostra data</string>

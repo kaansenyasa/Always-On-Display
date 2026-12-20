@@ -1,0 +1,2 @@
+- Added an independent Info Bar Size slider (%75–%185) to resize date, battery, weather, and alarm text/icons below the clock separately from the clock size.
+- Updated translations across all 7 supported languages.

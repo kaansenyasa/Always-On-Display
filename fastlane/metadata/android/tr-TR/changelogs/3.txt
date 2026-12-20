@@ -1,0 +1,2 @@
+- Saatin altındaki tarih, pil, hava durumu ve alarm bilgilerinin boyutu saat boyutundan bağımsız olarak (%75–%185) ayarlanabilir hale getirildi.
+- Desteklenen tüm 7 dilde çeviriler güncellendi.

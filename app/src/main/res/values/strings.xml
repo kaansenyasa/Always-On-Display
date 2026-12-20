@@ -55,6 +55,7 @@
     <string name="size_compact">Compact</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Large</string>
+    <string name="info_size_label">Info Bar Size</string>
     <string name="toggle_24h">24-hour format</string>
     <string name="toggle_seconds">Show seconds</string>
     <string name="toggle_date">Show date</string>

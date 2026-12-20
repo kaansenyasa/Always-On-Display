@@ -52,6 +52,7 @@ data class ClockSettings(
   val shiftIntervalSeconds: Int = 60, // 15, 30, 60, 120
   val checkerboardPixelSize: Int = 1, // 1 or 2 physical pixels
   val clockSize: ClockSize = ClockSize.NORMAL,
+  val infoSizeScale: Float = 1.0f, // 0.75f .. 1.85f (independent scale for bottom info strip)
   val orientation: ClockOrientation = ClockOrientation.AUTO,
   val cityName: String? = null,
   val latitude: Double? = null,
@@ -97,6 +98,7 @@ class SettingsRepository(context: Context) {
       shiftIntervalSeconds = prefs.getInt(KEY_SHIFT_INTERVAL, 60).coerceIn(10, 300),
       checkerboardPixelSize = prefs.getInt(KEY_CHECKER_SIZE, 1).coerceIn(1, 3),
       clockSize = ClockSize.fromKey(prefs.getString(KEY_CLOCK_SIZE, null)),
+      infoSizeScale = prefs.getFloat(KEY_INFO_SIZE_SCALE, 1.0f).coerceIn(0.75f, 1.85f),
       orientation = ClockOrientation.fromKey(prefs.getString(KEY_ORIENTATION, null)),
       cityName = prefs.getString(KEY_CITY_NAME, null),
       latitude = lat,
@@ -120,6 +122,7 @@ class SettingsRepository(context: Context) {
       .putInt(KEY_SHIFT_INTERVAL, s.shiftIntervalSeconds)
       .putInt(KEY_CHECKER_SIZE, s.checkerboardPixelSize)
       .putString(KEY_CLOCK_SIZE, s.clockSize.storageKey)
+      .putFloat(KEY_INFO_SIZE_SCALE, s.infoSizeScale.coerceIn(0.75f, 1.85f))
       .putString(KEY_ORIENTATION, s.orientation.storageKey)
 
     if (s.cityName != null) {
@@ -153,6 +156,7 @@ class SettingsRepository(context: Context) {
     private const val KEY_SHIFT_INTERVAL = "shift_interval_sec"
     private const val KEY_CHECKER_SIZE = "checker_pixel_size"
     private const val KEY_CLOCK_SIZE = "clock_size"
+    private const val KEY_INFO_SIZE_SCALE = "info_size_scale"
     private const val KEY_ORIENTATION = "orientation"
     private const val KEY_CITY_NAME = "city_name"
     private const val KEY_LAT = "latitude"

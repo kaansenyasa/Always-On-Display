@@ -235,6 +235,10 @@ class ClockViewModel(application: Application) : AndroidViewModel(application) {
     settingsRepo.update { it.copy(clockSize = size) }
   }
 
+  fun updateInfoSizeScale(scale: Float) {
+    settingsRepo.update { it.copy(infoSizeScale = scale.coerceIn(0.75f, 1.85f)) }
+  }
+
   fun updateOrientation(orientation: ClockOrientation) {
     settingsRepo.update { it.copy(orientation = orientation) }
   }

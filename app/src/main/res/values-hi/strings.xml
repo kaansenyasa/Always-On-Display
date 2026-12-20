@@ -49,6 +49,7 @@
     <string name="size_compact">छोटा</string>
     <string name="size_normal">सामान्य</string>
     <string name="size_large">बड़ा</string>
+    <string name="info_size_label">नीचे की जानकारी का आकार</string>
     <string name="toggle_24h">24-घंटे प्रारूप</string>
     <string name="toggle_seconds">सेकंड दिखाएँ</string>
     <string name="toggle_date">तारीख दिखाएँ</string>

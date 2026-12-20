@@ -52,6 +52,7 @@
     <string name="size_compact">Kompakt</string>
     <string name="size_normal">Normal</string>
     <string name="size_large">Büyük</string>
+    <string name="info_size_label">Alt Bilgi Boyutu</string>
     <string name="toggle_24h">24 saat formatı</string>
     <string name="toggle_seconds">Saniyeyi göster</string>
     <string name="toggle_date">Tarihi göster</string>

@@ -161,7 +161,16 @@ fun ClockScreen(
     }
     val clockFontSp = (baseClockSp * settings.clockSize.scaleFactor).coerceIn(48f, 210f).sp
     val secondsFontSp = (clockFontSp.value * 0.34f).coerceIn(18f, 54f).sp
-    val metaFontSp = (if (isLandscape) 16f else 15f).sp
+    val baseMetaSp = if (isLandscape) 16f else 15f
+    val infoScale = settings.infoSizeScale.coerceIn(0.75f, 1.85f)
+    val metaFontSp = (baseMetaSp * infoScale).coerceIn(11f, 32f).sp
+    val subMetaFontSp = ((baseMetaSp - 1.5f) * infoScale).coerceIn(10f, 28f).sp
+    val alarmMetaFontSp = ((baseMetaSp - 0.5f) * infoScale).coerceIn(10.5f, 30f).sp
+    val iconScale = (metaFontSp.value / baseMetaSp)
+    val spacingScale = infoScale.coerceIn(0.85f, 1.35f)
+    val metaClusterGap = (16f * spacingScale).dp
+    val metaLineGap = (8f * spacingScale).dp
+    val metaItemGap = (6f * spacingScale).dp
 
     // Safe orbital drift bounds that keep all text comfortably inside visible margins
     val maxDriftX = if (isLandscape) (safeWidth * 0.14f) else (safeWidth * 0.08f)
@@ -259,8 +268,8 @@ fun ClockScreen(
 
         // Single quiet horizontal metadata strip: date · battery · weather · next alarm
         FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
-          verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+          horizontalArrangement = Arrangement.spacedBy(metaClusterGap, Alignment.CenterHorizontally),
+          verticalArrangement = Arrangement.spacedBy(metaLineGap, Alignment.CenterVertically),
         ) {
           if (dateText != null) {
             Text(
@@ -281,13 +290,13 @@ fun ClockScreen(
           // Battery status chip (minimal inline glyph + percent + optional plug/temp)
           Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(metaItemGap),
             modifier = Modifier.testTag("clock_battery_row"),
           ) {
             if (batteryInfo.isCharging && !batteryInfo.isFull) {
               ChargingBoltGlyph(
                 tint = primaryWhite,
-                modifier = Modifier.size(11.dp, 14.dp),
+                modifier = Modifier.size((11f * iconScale).dp, (14f * iconScale).dp),
               )
             }
             BatteryGlyph(
@@ -295,7 +304,7 @@ fun ClockScreen(
               isCharging = batteryInfo.isCharging,
               tint = secondaryWhite,
               contentDescription = stringResource(R.string.cd_battery_icon),
-              modifier = Modifier.size(22.dp, 12.dp),
+              modifier = Modifier.size((22f * iconScale).dp, (12f * iconScale).dp),
             )
             Text(
               text = "%${batteryInfo.levelPercent}",
@@ -331,7 +340,7 @@ fun ClockScreen(
                   style = TextStyle(
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Normal,
-                    fontSize = (metaFontSp.value - 2f).sp,
+                    fontSize = subMetaFontSp,
                     fontFeatureSettings = "tnum",
                     color = subtleWhite,
                   ),
@@ -347,7 +356,7 @@ fun ClockScreen(
             if (w != null) {
               Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(metaItemGap),
                 modifier = Modifier.testTag("clock_weather_row"),
               ) {
                 WeatherGlyph(
@@ -355,7 +364,7 @@ fun ClockScreen(
                   isDay = w.isDay,
                   tint = secondaryWhite,
                   contentDescription = stringResource(R.string.cd_weather_icon),
-                  modifier = Modifier.size(18.dp),
+                  modifier = Modifier.size((18f * iconScale).dp),
                 )
                 Text(
                   text = w.formattedTemp(settings.useFahrenheit),
@@ -374,7 +383,7 @@ fun ClockScreen(
                     style = TextStyle(
                       fontFamily = InterFontFamily,
                       fontWeight = FontWeight.Normal,
-                      fontSize = (metaFontSp.value - 2f).sp,
+                      fontSize = subMetaFontSp,
                       color = subtleWhite,
                     ),
                     maxLines = 1,
@@ -388,7 +397,7 @@ fun ClockScreen(
                 style = TextStyle(
                   fontFamily = InterFontFamily,
                   fontWeight = FontWeight.Normal,
-                  fontSize = (metaFontSp.value - 2f).sp,
+                  fontSize = subMetaFontSp,
                   color = subtleWhite,
                 ),
                 modifier = Modifier
@@ -403,20 +412,20 @@ fun ClockScreen(
           if (settings.showNextAlarm && nextAlarm != null) {
             Row(
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(5.dp),
+              horizontalArrangement = Arrangement.spacedBy(metaItemGap),
               modifier = Modifier.testTag("clock_alarm_row"),
             ) {
               AlarmGlyph(
                 tint = subtleWhite,
                 contentDescription = stringResource(R.string.cd_alarm_icon),
-                modifier = Modifier.size(14.dp),
+                modifier = Modifier.size((14f * iconScale).dp),
               )
               Text(
                 text = nextAlarm,
                 style = TextStyle(
                   fontFamily = InterFontFamily,
                   fontWeight = FontWeight.Normal,
-                  fontSize = (metaFontSp.value - 1f).sp,
+                  fontSize = alarmMetaFontSp,
                   fontFeatureSettings = "tnum",
                   color = subtleWhite,
                 ),

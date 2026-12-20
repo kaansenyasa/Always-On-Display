@@ -207,6 +207,7 @@ class MainActivity : ComponentActivity() {
             onCheckerPixelSizeChange = { viewModel.updateCheckerboardPixelSize(it) },
             onBrightnessChange = { viewModel.updateBrightness(it) },
             onClockSizeChange = { viewModel.updateClockSize(it) },
+            onInfoSizeScaleChange = { viewModel.updateInfoSizeScale(it) },
             onOrientationChange = { viewModel.updateOrientation(it) },
             onUse24HourChange = { viewModel.updateUse24Hour(it) },
             onShowSecondsChange = { viewModel.updateShowSeconds(it) },

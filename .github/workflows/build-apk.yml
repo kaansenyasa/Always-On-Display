@@ -4,6 +4,11 @@ on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - '.gitignore'
+      - 'fastlane/**'
   workflow_dispatch:
 
 permissions:
@@ -126,11 +131,27 @@ jobs:
           path: ${{ steps.version.outputs.apk }}
           if-no-files-found: error
 
+      - name: Prepare release notes
+        shell: bash
+        run: |
+          VER="${{ steps.version.outputs.name }}"
+          TAG="${{ steps.version.outputs.tag }}"
+          if [ -f "CHANGELOG.md" ]; then
+            awk -v ver="## $TAG" '
+              $0 == ver { found=1; next }
+              found && /^## / { exit }
+              found { print }
+            ' CHANGELOG.md > release_notes.md
+          fi
+          if [ ! -s "release_notes.md" ]; then
+            echo "Otomatik derlenmiş StandBy Display $TAG Android APK dosyası." > release_notes.md
+          fi
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: StandBy Display ${{ steps.version.outputs.tag }}
-          body: Otomatik derlenmiş StandBy Display ${{ steps.version.outputs.tag }} Android APK dosyası.
+          body_path: release_notes.md
           make_latest: "true"
           files: ${{ steps.version.outputs.apk }}

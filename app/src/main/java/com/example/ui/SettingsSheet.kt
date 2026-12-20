@@ -97,6 +97,7 @@ fun SettingsSheet(
   onCheckerPixelSizeChange: (Int) -> Unit,
   onBrightnessChange: (Float) -> Unit,
   onClockSizeChange: (ClockSize) -> Unit,
+  onInfoSizeScaleChange: (Float) -> Unit,
   onOrientationChange: (ClockOrientation) -> Unit,
   onUse24HourChange: (Boolean) -> Unit,
   onShowSecondsChange: (Boolean) -> Unit,
@@ -365,6 +366,36 @@ fun SettingsSheet(
             )
           }
         }
+
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = stringResource(R.string.info_size_label),
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextSecondary,
+          )
+          Text(
+            text = "%${Math.round(settings.infoSizeScale * 100)}",
+            style = MaterialTheme.typography.labelMedium,
+            color = TextSecondary,
+          )
+        }
+        Slider(
+          value = settings.infoSizeScale,
+          onValueChange = onInfoSizeScaleChange,
+          valueRange = 0.75f..1.85f,
+          steps = 21,
+          colors = SliderDefaults.colors(
+            thumbColor = TextPrimary,
+            activeTrackColor = TextPrimary,
+            inactiveTrackColor = OledHairline,
+          ),
+          modifier = Modifier.testTag("info_size_slider"),
+        )
 
         Spacer(modifier = Modifier.height(6.dp))
         Text(
